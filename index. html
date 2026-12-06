@@ -1,0 +1,2144 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>रेलसेतु AI — क्राउडसोर्स्ड लाइव ट्रेन, प्लैटफ़ॉर्म व पब्लिक व्यवस्था सहायक</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.6s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner">
+          <i data-lucide="train-front" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">रेलसेतु AI</h1>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              पब्लिक लाइव
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 hidden sm:block">क्राउडसोर्स्ड ट्रेन स्थिति, प्लैटफ़ॉर्म अपडेट व AI पब्लिक व्यवस्था सहायक</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenUpdateModal" type="button" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-lg transition shadow-sm">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>ट्रेन/प्लैटफ़ॉर्म अपडेट करें</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-slate-800/90 border-t border-slate-700/70">
+      <nav class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="मुख्य नेविगेशन">
+        <button type="button" data-tab="live" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+          <span>लाइव ट्रेनें</span>
+        </button>
+        <button type="button" data-tab="route" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>रूट खोज व टिकट</span>
+        </button>
+        <button type="button" data-tab="alarm" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span>अलार्म व Google लोकेशन</span>
+        </button>
+        <button type="button" data-tab="platforms" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="signpost" class="w-4 h-4"></i>
+          <span>प्लैटफ़ॉर्म बोर्ड</span>
+        </button>
+        <button type="button" data-tab="community" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>पब्लिक फीड व डेटा</span>
+        </button>
+        <button type="button" data-tab="facilities" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>पब्लिक व्यवस्था व सुझाव</span>
+        </button>
+        <button type="button" data-tab="ai" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          <span>AI का AI व सहायक</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Quick KPI Strip -->
+    <section id="kpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- TAB 1: LIVE TRAINS -->
+    <section id="tab-live" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="trainSearchInput" type="text" placeholder="ट्रेन नंबर, नाम या स्टेशन खोजें (जैसे: 12002, शताब्दी, भोपाल, उज्जैन)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="trainFilterGroup">
+          <button type="button" data-filter="all" class="filter-chip bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-semibold">सभी</button>
+          <button type="button" data-filter="ontime" class="filter-chip bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-xs font-semibold">समय पर</button>
+          <button type="button" data-filter="delayed" class="filter-chip bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-xs font-semibold">देरी से</button>
+          <button type="button" data-filter="at_station" class="filter-chip bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-lg text-xs font-semibold">स्टेशन पर खड़ी</button>
+        </div>
+      </div>
+
+      <div id="trainsList" class="grid grid-cols-1 gap-4"></div>
+    </section>
+
+    <!-- TAB 1B: ROUTE SEARCH & TICKET BOOKING -->
+    <section id="tab-route" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">कहाँ से कहाँ जाना है? (ट्रेन समय व टिकट बुकिंग)</h2>
+            <p class="text-xs text-slate-500">अपना प्रारंभिक और गंतव्य स्टेशन चुनें — बीच की सभी ट्रेनें, पूरा टाइमटेबल और टिकट बुकिंग विकल्प देखें।</p>
+          </div>
+          <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition w-fit">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>आधिकारिक IRCTC पोर्टल</span>
+          </a>
+        </div>
+
+        <form id="routeSearchForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-4">
+            <label for="routeFrom" class="block text-xs font-semibold text-slate-700 mb-1">कहाँ से (From)</label>
+            <select id="routeFrom" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select>
+          </div>
+          <div class="sm:col-span-1 flex justify-center">
+            <button id="btnSwapRoute" type="button" title="स्टेशन बदलें" class="w-10 h-10 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="sm:col-span-4">
+            <label for="routeTo" class="block text-xs font-semibold text-slate-700 mb-1">कहाँ तक (To)</label>
+            <select id="routeTo" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select>
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <div class="flex-1">
+              <label for="routeDate" class="block text-xs font-semibold text-slate-700 mb-1">यात्रा तिथि</label>
+              <input id="routeDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition shrink-0">
+              खोजें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="routeResultsList" class="space-y-4"></div>
+
+      <!-- My Bookings -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="ticket" class="w-5 h-5 text-emerald-600"></i>
+          मेरी बुक की गई टिकटें (डेमो ई-टिकट)
+        </h3>
+        <div id="myBookingsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1C: DESTINATION ALARM & GOOGLE LOCATION -->
+    <section id="tab-alarm" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Wake-up Alarm Setup -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">गंतव्य से पहले जगाने वाला अलार्म (Wake-Up Alarm)</h2>
+              <p class="text-xs text-slate-500">सोने से पहले अपना गंतव्य स्टेशन और अलार्म सेट करें — स्टेशन आने से पहले ऐप आपको आवाज़ और अलर्ट से जगा देगा।</p>
+            </div>
+          </div>
+
+          <form id="alarmForm" class="space-y-3">
+            <div>
+              <label for="alarmTrain" class="block text-xs font-semibold text-slate-700 mb-1">ट्रेन चुनें</label>
+              <select id="alarmTrain" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="alarmStation" class="block text-xs font-semibold text-slate-700 mb-1">गंतव्य स्टेशन (जहाँ उतरना है)</label>
+                <select id="alarmStation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label for="alarmRule" class="block text-xs font-semibold text-slate-700 mb-1">कब जगाएं?</label>
+                <select id="alarmRule" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="15">स्टेशन आने से 15 मिनट पहले</option>
+                  <option value="30" selected>स्टेशन आने से 30 मिनट पहले</option>
+                  <option value="45">स्टेशन आने से 45 मिनट पहले</option>
+                  <option value="prev">पिछले स्टेशन पर पहुँचते ही</option>
+                  <option value="custom">कस्टम समय पर</option>
+                </select>
+              </div>
+            </div>
+            <div id="alarmCustomTimeWrap" class="hidden">
+              <label for="alarmCustomTime" class="block text-xs font-semibold text-slate-700 mb-1">अलार्म का समय चुनें</label>
+              <input id="alarmCustomTime" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="submit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+                <span>अलार्म सेट करें</span>
+              </button>
+              <button id="btnTestAlarmSound" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-3.5 rounded-xl transition">
+                🔊 अलार्म टेस्ट करें
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">सक्रिय अलार्म सूची</h3>
+            <div id="alarmsList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Google Maps / Live Location Integration -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="navigation" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Google लोकेशन व नज़दीकी स्टेशन कनेक्ट</h2>
+              <p class="text-xs text-slate-500">अपनी वर्तमान GPS लोकेशन से नज़दीकी रेलवे स्टेशन की दूरी जानें और सीधे Google Maps में रास्ता खोलें।</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">आपकी लाइव लोकेशन स्थिति:</span>
+              <button id="btnDetectLocation" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                <span>मेरी लोकेशन जांचें</span>
+              </button>
+            </div>
+            <div id="userLocationStatus" class="text-xs text-slate-600">लोकेशन जांचने के लिए "मेरी लोकेशन जांचें" पर क्लिक करें या नीचे किसी भी स्टेशन को सीधे Google Maps में खोलें।</div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-700">प्रमुख रेलवे स्टेशन — Google Maps डायरेक्ट लिंक</h3>
+            <div id="stationMapsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PLATFORM BOARD -->
+    <section id="tab-platforms" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">स्टेशन प्लैटफ़ॉर्म बोर्ड (क्राउडसोर्स्ड)</h2>
+          <p class="text-xs text-slate-500">कोई भी यात्री यहाँ देख और अपडेट कर सकता है कि कौन सी ट्रेन किस प्लैटफ़ॉर्म पर आ रही है।</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="stationBoardSelect" class="text-xs font-semibold text-slate-600">स्टेशन चुनें:</label>
+          <select id="stationBoardSelect" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+        </div>
+      </div>
+
+      <div id="platformGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: COMMUNITY UPDATES & EXTRACTED INSIGHTS -->
+    <section id="tab-community" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">पब्लिक अपडेट फीड (कब, कौन सी ट्रेन, कहाँ गई)</h2>
+              <p class="text-xs text-slate-500">यात्रियों द्वारा भेजी गई लाइव रिपोर्ट की पुष्टि करें — AI इन्हीं से सटीक स्थिति निकालता है।</p>
+            </div>
+            <select id="feedTrainFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="all">सभी ट्रेनें</option>
+            </select>
+          </div>
+          <div id="communityFeedList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+              क्राउड डेटा से निकाली गई जानकारी
+            </h3>
+            <div id="extractedInsightsBox" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">ट्रेन देरी व भीड़ विश्लेषण (मिनटों में)</h3>
+            <div class="relative h-72">
+              <canvas id="crowdChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PUBLIC FACILITIES & CUSTOMIZED SUGGESTIONS -->
+    <section id="tab-facilities" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Customized Suggestion Generator -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="wand-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">पब्लिक के लिए कस्टमाइज AI सुझाव</h2>
+              <p class="text-xs text-slate-500">अपना स्टेशन, प्लैटफ़ॉर्म और यात्रा की ज़रूरत चुनें — AI लाइव भीड़ और व्यवस्था रिपोर्ट के आधार पर व्यक्तिगत सलाह देगा।</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="sugStation" class="block text-xs font-semibold text-slate-700 mb-1">स्टेशन</label>
+              <select id="sugStation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label for="sugPlatform" class="block text-xs font-semibold text-slate-700 mb-1">प्लैटफ़ॉर्म</label>
+              <select id="sugPlatform" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="1">प्लैटफ़ॉर्म 1</option>
+                <option value="2">प्लैटफ़ॉर्म 2</option>
+                <option value="3">प्लैटफ़ॉर्म 3</option>
+                <option value="4">प्लैटफ़ॉर्म 4</option>
+                <option value="5">प्लैटफ़ॉर्म 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="sugProfile" class="block text-xs font-semibold text-slate-700 mb-1">यात्री श्रेणी</label>
+              <select id="sugProfile" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="general">सामान्य यात्री</option>
+                <option value="elderly">बुजुर्ग / दिव्यांग</option>
+                <option value="family">परिवार व बच्चों के साथ</option>
+                <option value="hurry">जल्दी में / कनेक्टिंग ट्रेन</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btnGetCustomSuggestion" type="button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>कस्टमाइज सुझाव पाएं</span>
+          </button>
+
+          <div id="customSuggestionOutput" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-2 text-sm text-slate-800"></div>
+        </div>
+
+        <!-- Facility Correction Reporting -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="wrench" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">पब्लिक व्यवस्था करेक्शन रिपोर्ट करें</h2>
+              <p class="text-xs text-slate-500">किसी सुविधा में कमी दिखने पर रिपोर्ट करें — इससे अन्य यात्रियों को अलर्ट और रेलवे प्रशासन को सुधार सुझाव मिलेंगे।</p>
+            </div>
+          </div>
+
+          <form id="facilityForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="facStation" class="block text-xs font-semibold text-slate-700 mb-1">स्टेशन</label>
+                <select id="facStation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label for="facPlatform" class="block text-xs font-semibold text-slate-700 mb-1">प्लैटफ़ॉर्म / क्षेत्र</label>
+                <select id="facPlatform" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="PF 1">प्लैटफ़ॉर्म 1</option>
+                  <option value="PF 2">प्लैटफ़ॉर्म 2</option>
+                  <option value="PF 3">प्लैटफ़ॉर्म 3</option>
+                  <option value="PF 4">प्लैटफ़ॉर्म 4</option>
+                  <option value="PF 5">प्लैटफ़ॉर्म 5</option>
+                  <option value="FOB">फुट ओवर ब्रिज (FOB)</option>
+                  <option value="Waiting Hall">वेटिंग हॉल / मुख्य द्वार</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="facCategory" class="block text-xs font-semibold text-slate-700 mb-1">समस्या श्रेणी</label>
+                <select id="facCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="पेयजल (Water)">पेयजल (Water)</option>
+                  <option value="शौचालय सफाई">शौचालय सफाई</option>
+                  <option value="डिजिटल डिस्प्ले / उद्घोषणा">डिजिटल डिस्प्ले / उद्घोषणा</option>
+                  <option value="लिफ्ट / एस्केलेटर">लिफ्ट / एस्केलेटर</option>
+                  <option value="अत्यधिक भीड़ प्रबंधन">अत्यधिक भीड़ प्रबंधन</option>
+                  <option value="रोशनी व सुरक्षा">रोशनी व सुरक्षा</option>
+                </select>
+              </div>
+              <div>
+                <label for="facSeverity" class="block text-xs font-semibold text-slate-700 mb-1">गंभीरता</label>
+                <select id="facSeverity" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="उच्च">उच्च (तुरंत सुधार ज़रूरी)</option>
+                  <option value="मध्यम">मध्यम</option>
+                  <option value="कम">कम</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="facNote" class="block text-xs font-semibold text-slate-700 mb-1">विवरण</label>
+              <input id="facNote" type="text" required placeholder="जैसे: प्लैटफ़ॉर्म 2 के उत्तरी छोर पर पानी का नल बंद है" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm py-2.5 rounded-xl transition">
+              करेक्शन रिपोर्ट दर्ज करें
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- AI Prioritized Correction Recommendations -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+          व्यवस्था सुधार हेतु AI प्राथमिकता सूची (Correction Recommendations)
+        </h3>
+        <div id="facilityIssuesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI KA AI & ASSISTANT -->
+    <section id="tab-ai" class="tab-panel hidden space-y-4">
+      <!-- AI Architecture Explained ("AI का AI") -->
+      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-2xl p-5 shadow-md space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center">
+            <i data-lucide="brain-circuit" class="w-6 h-6 text-blue-300"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">AI का AI — यह सिस्टम कैसे सोचता और काम करता है?</h2>
+            <p class="text-xs text-blue-200">पब्लिक द्वारा डाले गए डेटा से सटीक जानकारी और कस्टमाइज सुझाव निकालने वाले 4 AI स्तर</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              1. कंसेंसस व फ़ेक-चेक AI
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">एक ही ट्रेन के कई पब्लिक अपडेट्स, 👍 पुष्टि वोट और 🚩 फ्लैग को तौलकर सटीक स्थान व प्लैटफ़ॉर्म तय करता है।</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+              2. देरी व ETA पूर्वानुमान AI
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">पिछले स्टेशन से प्रस्थान समय और मार्ग की औसत गति से अगले स्टेशन पर पहुंचने का संभावित समय निकालता है।</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              3. भीड़ व प्लैटफ़ॉर्म एनालिटिक्स
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">अंतिम समय में प्लैटफ़ॉर्म बदलने पर भीड़ का दबाव पहचानता है और यात्रियों को पहले से सचेत करता है।</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-pink-300 flex items-center gap-1.5">
+              <i data-lucide="route" class="w-4 h-4"></i>
+              4. कस्टमाइज पब्लिक राउटिंग AI
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">बुजुर्ग, परिवार या जल्दी वाले यात्रियों की ज़रूरत के अनुसार लिफ्ट, पानी, कम भीड़ वाला कोच व सुरक्षित रास्ता बताता है।</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive AI Assistant -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">AI रेल सहायक से पूछें</h3>
+            <p class="text-xs text-slate-500">लाइव क्राउड डेटा के आधार पर तुरंत उत्तर पाएं</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="ai-quick-btn bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition" data-query="शताब्दी एक्सप्रेस कहाँ है और किस प्लैटफ़ॉर्म पर आएगी?">शताब्दी कहाँ है?</button>
+            <button type="button" class="ai-quick-btn bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition" data-query="रानी कमलापति स्टेशन पर व्यवस्था व भीड़ की स्थिति क्या है?">RKMP व्यवस्था रिपोर्ट</button>
+            <button type="button" class="ai-quick-btn bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition" data-query="कौन सी ट्रेनें लेट चल रही हैं?">लेट ट्रेनें कौन सी हैं?</button>
+          </div>
+        </div>
+
+        <div id="aiChatHistory" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 max-h-80 overflow-y-auto"></div>
+
+        <form id="aiChatForm" class="flex gap-2">
+          <input id="aiChatInput" type="text" placeholder="अपना सवाल लिखें (जैसे: 12962 अवंतिका किस प्लैटफ़ॉर्म पर है? या भोपाल जं. पर पानी की स्थिति?)" class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>पूछें</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Update Modal (Train Location / Platform Update) -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">ट्रेन या प्लैटफ़ॉर्म स्थिति अपडेट करें</h3>
+        <button id="btnCloseUpdateModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="trainUpdateForm" class="space-y-3">
+        <div>
+          <label for="updTrain" class="block text-xs font-semibold text-slate-700 mb-1">ट्रेन चुनें</label>
+          <select id="updTrain" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="updStation" class="block text-xs font-semibold text-slate-700 mb-1">स्टेशन (जहाँ देखा गया)</label>
+            <select id="updStation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="updEvent" class="block text-xs font-semibold text-slate-700 mb-1">स्थिति</label>
+            <select id="updEvent" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="स्टेशन पर पहुँची">स्टेशन पर पहुँची</option>
+              <option value="स्टेशन से रवाना हुई">स्टेशन से रवाना हुई</option>
+              <option value="स्टेशन क्रॉस की">स्टेशन क्रॉस की</option>
+              <option value="देरी से / आउटर पर रुकी">देरी से / आउटर पर रुकी</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="updPlatform" class="block text-xs font-semibold text-slate-700 mb-1">प्लैटफ़ॉर्म नं.</label>
+            <select id="updPlatform" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="1">PF 1</option>
+              <option value="2">PF 2</option>
+              <option value="3">PF 3</option>
+              <option value="4">PF 4</option>
+              <option value="5">PF 5</option>
+              <option value="6">PF 6</option>
+            </select>
+          </div>
+          <div>
+            <label for="updDelay" class="block text-xs font-semibold text-slate-700 mb-1">देरी (मिनट में)</label>
+            <input id="updDelay" type="number" min="0" max="600" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="updCrowd" class="block text-xs font-semibold text-slate-700 mb-1">भीड़ स्तर</label>
+            <select id="updCrowd" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="कम">कम</option>
+              <option value="मध्यम" selected>मध्यम</option>
+              <option value="अधिक">अधिक</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="updReporter" class="block text-xs font-semibold text-slate-700 mb-1">आपका नाम</label>
+            <input id="updReporter" type="text" placeholder="जैसे: राजेश शर्मा" value="यात्री मित्र" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="updTime" class="block text-xs font-semibold text-slate-700 mb-1">समय</label>
+            <input id="updTime" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="updNote" class="block text-xs font-semibold text-slate-700 mb-1">अतिरिक्त जानकारी (वैकल्पिक)</label>
+          <input id="updNote" type="text" placeholder="जैसे: इंजन के पास वाले जनरल कोच में बहुत भीड़ है" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelUpdateModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द करें</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">लाइव अपडेट जोड़ें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket Booking Modal -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">रेलवे टिकट बुकिंग</h3>
+        <button id="btnCloseBookingModal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bookingSummaryBanner" class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-950 space-y-1"></div>
+      <form id="ticketBookingForm" class="space-y-3">
+        <input type="hidden" id="bookTrainId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="bookClass" class="block text-xs font-semibold text-slate-700 mb-1">कोच श्रेणी व किराया</label>
+            <select id="bookClass" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label for="bookQuota" class="block text-xs font-semibold text-slate-700 mb-1">कोटा</label>
+            <select id="bookQuota" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="सामान्य (GN)">सामान्य (GN)</option>
+              <option value="तत्काल (TQ)">तत्काल (TQ)</option>
+              <option value="वरिष्ठ नागरिक">वरिष्ठ नागरिक</option>
+              <option value="महिला कोटा">महिला कोटा</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="bookPassengerName" class="block text-xs font-semibold text-slate-700 mb-1">यात्री का पूरा नाम</label>
+            <input id="bookPassengerName" type="text" required placeholder="जैसे: रमेश पाटीदार" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="bookPassengerAge" class="block text-xs font-semibold text-slate-700 mb-1">आयु</label>
+            <input id="bookPassengerAge" type="number" min="1" max="110" required value="32" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="bookGender" class="block text-xs font-semibold text-slate-700 mb-1">लिंग</label>
+            <select id="bookGender" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="पुरुष">पुरुष</option>
+              <option value="महिला">महिला</option>
+              <option value="अन्य">अन्य</option>
+            </select>
+          </div>
+          <div>
+            <label for="bookBerth" class="block text-xs font-semibold text-slate-700 mb-1">बर्थ / सीट पसंद</label>
+            <select id="bookBerth" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="कोई भी">कोई भी</option>
+              <option value="लोअर बर्थ">लोअर बर्थ</option>
+              <option value="साइड लोअर">साइड लोअर</option>
+              <option value="विंडो सीट">विंडो सीट</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500">नोट: यह त्वरित डेमो टिकट बुकिंग है; वास्तविक भुगतान व IRCTC टिकट के लिए ऊपर दिए गए आधिकारिक IRCTC लिंक का उपयोग करें।</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelBookingModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द करें</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">टिकट कन्फर्म करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ringing Alarm Modal -->
+  <div id="alarmRingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center animate-bounce">
+        <i data-lucide="bell-ring" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900">जाग जाइए! आपका स्टेशन आने वाला है</h3>
+      <p id="alarmRingDetails" class="text-sm text-slate-700 leading-relaxed"></p>
+      <div id="alarmRingMapWrap" class="pt-1"></div>
+      <button id="btnStopAlarm" type="button" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm py-3 rounded-xl shadow-md transition">
+        अलार्म बंद करें
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // --- Grounded Initial Data ---
+    const STATIONS = [
+      { code: "RKMP", name: "रानी कमलापति (भोपाल)", lat: 23.2216, lng: 77.4401 },
+      { code: "BPL", name: "भोपाल जं.", lat: 23.2664, lng: 77.4135 },
+      { code: "GWL", name: "ग्वालियर जं.", lat: 26.2161, lng: 78.1819 },
+      { code: "UJN", name: "उज्जैन जं.", lat: 23.1796, lng: 75.7819 },
+      { code: "INDB", name: "इंदौर जं.", lat: 22.7170, lng: 75.8685 },
+      { code: "VGLJ", name: "वीरांगना लक्ष्मीबाई झांसी", lat: 25.4484, lng: 78.5685 },
+      { code: "BINA", name: "बीना जं.", lat: 24.1830, lng: 78.2000 },
+      { code: "AGC", name: "आगरा कैंट", lat: 27.1578, lng: 77.9901 },
+      { code: "JBP", name: "जबलपुर जं.", lat: 23.1647, lng: 79.9511 },
+      { code: "ET", name: "इटारसी जं.", lat: 22.6140, lng: 77.7630 },
+      { code: "RTM", name: "रतलाम जं.", lat: 23.3333, lng: 75.0500 },
+      { code: "MDS", name: "मंदसौर", lat: 24.0753, lng: 75.0764 },
+      { code: "DWX", name: "देवास", lat: 22.9676, lng: 76.0534 },
+      { code: "NAD", name: "नागदा जं.", lat: 23.4570, lng: 75.4170 },
+      { code: "NMH", name: "नीमच", lat: 24.4600, lng: 74.8700 }
+    ];
+
+    const STATION_MAP = Object.fromEntries(STATIONS.map(s => [s.code, s.name]));
+
+    const INITIAL_TRAINS = [
+      {
+        id: "12002",
+        name: "भोपाल शताब्दी एक्सप्रेस",
+        routeText: "नई दिल्ली (NDLS) → रानी कमलापति (RKMP)",
+        schedule: "06:00 - 14:40",
+        stops: [
+          { code: "NDLS", name: "नई दिल्ली", time: "06:00" },
+          { code: "AGC", name: "आगरा कैंट", time: "07:50" },
+          { code: "GWL", name: "ग्वालियर जं.", time: "09:23" },
+          { code: "VGLJ", name: "झांसी", time: "10:45" },
+          { code: "BINA", name: "बीना जं.", time: "12:40" },
+          { code: "BPL", name: "भोपाल जं.", time: "14:12" },
+          { code: "RKMP", name: "रानी कमलापति", time: "14:40" }
+        ]
+      },
+      {
+        id: "20172",
+        name: "वंदे भारत एक्सप्रेस",
+        routeText: "हज़रत निज़ामुद्दीन (NZM) → रानी कमलापति (RKMP)",
+        schedule: "14:40 - 22:16",
+        stops: [
+          { code: "NZM", name: "ह. निज़ामुद्दीन", time: "14:40" },
+          { code: "AGC", name: "आगरा कैंट", time: "16:16" },
+          { code: "GWL", name: "ग्वालियर जं.", time: "17:38" },
+          { code: "VGLJ", name: "झांसी", time: "18:56" },
+          { code: "RKMP", name: "रानी कमलापति", time: "22:16" }
+        ]
+      },
+      {
+        id: "12962",
+        name: "अवंतिका सुपरफास्ट एक्सप्रेस",
+        routeText: "इंदौर जं. (INDB) → मुंबई सेंट्रल (MMCT)",
+        schedule: "17:45 - 06:40",
+        stops: [
+          { code: "INDB", name: "इंदौर जं.", time: "17:45" },
+          { code: "DWX", name: "देवास", time: "18:11" },
+          { code: "UJN", name: "उज्जैन जं.", time: "18:50" },
+          { code: "NAD", name: "नागदा जं.", time: "19:48" },
+          { code: "RTM", name: "रतलाम जं.", time: "20:30" },
+          { code: "BRC", name: "वडोदरा जं.", time: "00:30" }
+        ]
+      },
+      {
+        id: "12192",
+        name: "श्रीधाम सुपरफास्ट एक्सप्रेस",
+        routeText: "जबलपुर (JBP) → हज़रत निज़ामुद्दीन (NZM)",
+        schedule: "17:30 - 12:00",
+        stops: [
+          { code: "JBP", name: "जबलपुर जं.", time: "17:30" },
+          { code: "NU", name: "नरसिंहपुर", time: "18:45" },
+          { code: "PPI", name: "पिपरिया", time: "19:55" },
+          { code: "ET", name: "इटारसी जं.", time: "21:15" },
+          { code: "RKMP", name: "रानी कमलापति", time: "22:45" },
+          { code: "BPL", name: "भोपाल जं.", time: "23:05" },
+          { code: "BINA", name: "बीना जं.", time: "01:10" }
+        ]
+      },
+      {
+        id: "14802",
+        name: "इंदौर - जोधपुर एक्सप्रेस",
+        routeText: "इंदौर जं. (INDB) → मंदसौर (MDS) → जोधपुर",
+        schedule: "04:20 - 07:45",
+        runningDays: "रोज़ाना (प्रतिदिन)",
+        fares: { "SL": 170, "3A": 520, "2A": 725 },
+        stops: [
+          { code: "INDB", name: "इंदौर जं.", time: "04:20" },
+          { code: "DWX", name: "देवास", time: "04:55" },
+          { code: "UJN", name: "उज्जैन जं.", time: "05:35" },
+          { code: "NAD", name: "नागदा जं.", time: "06:20" },
+          { code: "RTM", name: "रतलाम जं.", time: "06:50" },
+          { code: "MDS", name: "मंदसौर", time: "07:45" },
+          { code: "NMH", name: "नीमच", time: "08:35" }
+        ]
+      },
+      {
+        id: "19333",
+        name: "बीकानेर महामना एक्सप्रेस",
+        routeText: "इंदौर जं. (INDB) → मंदसौर (MDS) → बीकानेर",
+        schedule: "13:40 - 16:56",
+        runningDays: "शनिवार (साप्ताहिक)",
+        fares: { "SL": 185, "3A": 520, "2A": 725 },
+        stops: [
+          { code: "INDB", name: "इंदौर जं.", time: "13:40" },
+          { code: "DWX", name: "देवास", time: "14:10" },
+          { code: "UJN", name: "उज्जैन जं.", time: "14:50" },
+          { code: "RTM", name: "रतलाम जं.", time: "16:00" },
+          { code: "MDS", name: "मंदसौर", time: "16:56" },
+          { code: "NMH", name: "नीमच", time: "17:42" }
+        ]
+      },
+      {
+        id: "19329",
+        name: "वीर भूमि चित्तौड़गढ़ एक्सप्रेस",
+        routeText: "इंदौर जं. (INDB) → मंदसौर (MDS) → उदयपुर / असरवा",
+        schedule: "18:20 - 23:16",
+        runningDays: "रोज़ाना (प्रतिदिन)",
+        fares: { "SL": 195, "3A": 520, "2A": 725, "1A": 1190 },
+        stops: [
+          { code: "INDB", name: "इंदौर जं.", time: "18:20" },
+          { code: "DWX", name: "देवास", time: "18:46" },
+          { code: "UJN", name: "उज्जैन जं.", time: "19:28" },
+          { code: "NAD", name: "नागदा जं.", time: "20:23" },
+          { code: "RTM", name: "रतलाम जं.", time: "21:45" },
+          { code: "MDS", name: "मंदसौर", time: "23:16" },
+          { code: "NMH", name: "नीमच", time: "00:14" }
+        ]
+      },
+      {
+        id: "19337",
+        name: "इंदौर - दिल्ली सराय रोहिल्ला एक्सप्रेस",
+        routeText: "इंदौर जं. (INDB) → मंदसौर (MDS) → दिल्ली",
+        schedule: "19:50 - 22:53",
+        runningDays: "रविवार (साप्ताहिक)",
+        fares: { "SL": 170, "3A": 520, "2A": 725 },
+        stops: [
+          { code: "INDB", name: "इंदौर जं.", time: "19:50" },
+          { code: "RTM", name: "रतलाम जं.", time: "21:30" },
+          { code: "MDS", name: "मंदसौर", time: "22:53" },
+          { code: "NMH", name: "नीमच", time: "23:40" }
+        ]
+      }
+    ];
+
+    const INITIAL_UPDATES = [
+      {
+        id: "u1",
+        trainId: "20172",
+        stationCode: "GWL",
+        stationName: "ग्वालियर जं.",
+        event: "स्टेशन पर पहुँची",
+        platform: "1",
+        delayMin: 4,
+        crowd: "कम",
+        time: "17:42",
+        reporter: "अमित वर्मा",
+        note: "ट्रेन प्लैटफ़ॉर्म 1 पर बिल्कुल समय के करीब आ गई है।",
+        upvotes: 14,
+        flags: 0,
+        createdAt: Date.now() - 420000
+      },
+      {
+        id: "u2",
+        trainId: "12962",
+        stationCode: "INDB",
+        stationName: "इंदौर जं.",
+        event: "स्टेशन से रवाना हुई",
+        platform: "3",
+        delayMin: 0,
+        crowd: "अधिक",
+        time: "17:46",
+        reporter: "प्रिया जोशी",
+        note: "जनरल कोच और S1-S3 में काफ़ी भीड़ है।",
+        upvotes: 19,
+        flags: 1,
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: "u3",
+        trainId: "12002",
+        stationCode: "BPL",
+        stationName: "भोपाल जं.",
+        event: "स्टेशन से रवाना हुई",
+        platform: "1",
+        delayMin: 18,
+        crowd: "मध्यम",
+        time: "14:33",
+        reporter: "संदीप तिवारी",
+        note: "बीना के पास सिग्नल की वजह से 18 मिनट लेट हुई, अब RKMP की ओर बढ़ रही है।",
+        upvotes: 22,
+        flags: 0,
+        createdAt: Date.now() - 900000
+      },
+      {
+        id: "u4",
+        trainId: "12192",
+        stationCode: "JBP",
+        stationName: "जबलपुर जं.",
+        event: "स्टेशन से रवाना हुई",
+        platform: "2",
+        delayMin: 12,
+        crowd: "अधिक",
+        time: "17:42",
+        reporter: "रोहित पटेल",
+        note: "प्लैटफ़ॉर्म 2 से छूटी, मुख्य प्रवेश द्वार की ओर भीड़ अधिक थी।",
+        upvotes: 11,
+        flags: 0,
+        createdAt: Date.now() - 180000
+      }
+    ];
+
+    const INITIAL_FACILITY_ISSUES = [
+      {
+        id: "f1",
+        stationCode: "BPL",
+        stationName: "भोपाल जं.",
+        platform: "PF 1",
+        category: "पेयजल (Water)",
+        severity: "उच्च",
+        note: "प्लैटफ़ॉर्म 1 के दक्षिणी छोर के वाटर कूलर में पानी नहीं आ रहा है।",
+        votes: 16,
+        aiAction: "तुरंत वॉटर बूथ वॉल्व चेक कराएँ व यात्रियों को मध्य हिस्से के नल की ओर निर्देशित करें।"
+      },
+      {
+        id: "f2",
+        stationCode: "INDB",
+        stationName: "इंदौर जं.",
+        platform: "PF 3",
+        category: "अत्यधिक भीड़ प्रबंधन",
+        severity: "उच्च",
+        note: "अवंतिका एक्सप्रेस के समय जनरल कोच के सामने कतार व्यवस्था नहीं है।",
+        votes: 21,
+        aiAction: "प्रस्थान से 20 मिनट पहले RPF बैरिकेडिंग व कोच गाइडेंस अनाउंसमेंट सक्रिय करें।"
+      },
+      {
+        id: "f3",
+        stationCode: "RKMP",
+        stationName: "रानी कमलापति (भोपाल)",
+        platform: "PF 5",
+        category: "लिफ्ट / एस्केलेटर",
+        severity: "मध्यम",
+        note: "प्लेटफ़ॉर्म 5 का एस्केलेटर रखरखाव के लिए बंद है, लिफ्ट चालू है।",
+        votes: 9,
+        aiAction: "बुजुर्ग व दिव्यांग यात्रियों को मध्य सब-वे लिफ्ट के उपयोग का डिजिटल संकेत दिखाएँ।"
+      }
+    ];
+
+    // --- State Management ---
+    let state = {
+      activeTab: "live",
+      searchQuery: "",
+      statusFilter: "all",
+      boardStation: "RKMP",
+      feedTrainFilter: "all",
+      routeFrom: "INDB",
+      routeTo: "MDS",
+      routeDate: new Date().toISOString().slice(0, 10),
+      bookings: [],
+      alarms: [
+        {
+          id: "a1",
+          trainId: "19329",
+          stationCode: "MDS",
+          stationName: "मंदसौर",
+          rule: "30",
+          ruleLabel: "स्टेशन आने से 30 मिनट पहले",
+          active: true
+        }
+      ],
+      userCoords: null,
+      trains: JSON.parse(JSON.stringify(INITIAL_TRAINS)),
+      updates: JSON.parse(JSON.stringify(INITIAL_UPDATES)),
+      facilityIssues: JSON.parse(JSON.stringify(INITIAL_FACILITY_ISSUES)),
+      platformOverrides: {
+        "RKMP": { "1": "12002", "5": "20172", "2": "12192" },
+        "BPL": { "1": "12002", "2": "12192" },
+        "GWL": { "1": "20172" },
+        "UJN": { "4": "12962" },
+        "INDB": { "3": "12962" }
+      },
+      aiMessages: [
+        {
+          role: "ai",
+          text: "नमस्ते! मैं रेलसेतु AI सहायक हूँ। आप मुझसे किसी भी ट्रेन की लाइव स्थिति, प्लैटफ़ॉर्म नंबर, भीड़ या स्टेशन की सुविधाओं के बारे में पूछ सकते हैं।"
+        }
+      ]
+    };
+
+    try {
+      const saved = localStorage.getItem("railsetu_ai_state_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.updates) && Array.isArray(parsed.facilityIssues)) {
+          state.updates = parsed.updates;
+          state.facilityIssues = parsed.facilityIssues;
+          if (parsed.platformOverrides) state.platformOverrides = parsed.platformOverrides;
+          if (Array.isArray(parsed.bookings)) state.bookings = parsed.bookings;
+          if (Array.isArray(parsed.alarms)) state.alarms = parsed.alarms;
+        }
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem("railsetu_ai_state_v1", JSON.stringify({
+          updates: state.updates,
+          facilityIssues: state.facilityIssues,
+          platformOverrides: state.platformOverrides,
+          bookings: state.bookings,
+          alarms: state.alarms
+        }));
+      } catch (e) {}
+    }
+
+    // --- Derived AI / Consensus Calculations ---
+    function getDerivedTrainInfo(train) {
+      const trainUpdates = state.updates
+        .filter(u => u.trainId === train.id)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      const latest = trainUpdates[0] || null;
+      const totalVotes = trainUpdates.reduce((acc, u) => acc + u.upvotes, 0);
+      const totalFlags = trainUpdates.reduce((acc, u) => acc + u.flags, 0);
+      const confidence = trainUpdates.length === 0
+        ? 72
+        : Math.max(45, Math.min(99, Math.round(70 + (totalVotes * 1.1) - (totalFlags * 9))));
+
+      const avgDelay = trainUpdates.length === 0
+        ? 0
+        : Math.round(trainUpdates.reduce((s, u) => s + Number(u.delayMin || 0), 0) / trainUpdates.length);
+
+      const currentDelay = latest ? Number(latest.delayMin || 0) : 0;
+      const currentStationCode = latest ? latest.stationCode : train.stops[0].code;
+      const currentStationName = latest ? latest.stationName : train.stops[0].name;
+      const currentEvent = latest ? latest.event : "निर्धारित प्रस्थान प्रतीक्षित";
+      const consensusPlatform = latest ? latest.platform : "1";
+      const crowdLevel = latest ? latest.crowd : "मध्यम";
+
+      const stopIndex = Math.max(0, train.stops.findIndex(s => s.code === currentStationCode));
+      const nextStop = train.stops[Math.min(train.stops.length - 1, stopIndex + 1)];
+
+      let statusCategory = "ontime";
+      if (currentDelay >= 10) statusCategory = "delayed";
+      if (latest && latest.event === "स्टेशन पर पहुँची") statusCategory = "at_station";
+
+      return {
+        latest,
+        updatesCount: trainUpdates.length,
+        confidence,
+        avgDelay,
+        currentDelay,
+        currentStationCode,
+        currentStationName,
+        currentEvent,
+        consensusPlatform,
+        crowdLevel,
+        stopIndex,
+        nextStop,
+        statusCategory
+      };
+    }
+
+    // --- Rendering Functions ---
+    let crowdChartInstance = null;
+
+    function renderKPIs() {
+      const totalReports = state.updates.length;
+      const delayedCount = state.trains.filter(t => getDerivedTrainInfo(t).currentDelay >= 10).length;
+      const avgConf = Math.round(state.trains.reduce((s, t) => s + getDerivedTrainInfo(t).confidence, 0) / state.trains.length);
+      const openIssues = state.facilityIssues.length;
+
+      document.getElementById("kpiStrip").innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i data-lucide="train" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">ट्रैक की जा रही ट्रेनें</div>
+            <div class="text-lg font-bold text-slate-900">${state.trains.length} <span class="text-xs font-medium text-amber-600">(${delayedCount} देरी से)</span></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="radio" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">पब्लिक लाइव रिपोर्ट</div>
+            <div class="text-lg font-bold text-slate-900">${totalReports} <span class="text-xs font-medium text-emerald-600">सक्रिय</span></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">AI डेटा विश्वसनीयता</div>
+            <div class="text-lg font-bold text-slate-900">${avgConf}%</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">व्यवस्था सुधार अलर्ट</div>
+            <div class="text-lg font-bold text-slate-900">${openIssues} <span class="text-xs font-medium text-slate-500">सक्रिय</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrainsList() {
+      const container = document.getElementById("trainsList");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.trains.filter(t => {
+        const info = getDerivedTrainInfo(t);
+        const matchesQuery = !q ||
+          t.id.includes(q) ||
+          t.name.toLowerCase().includes(q) ||
+          t.routeText.toLowerCase().includes(q) ||
+          t.stops.some(s => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q));
+
+        const matchesFilter = state.statusFilter === "all" ||
+          (state.statusFilter === "ontime" && info.currentDelay < 10) ||
+          (state.statusFilter === "delayed" && info.currentDelay >= 10) ||
+          (state.statusFilter === "at_station" && info.statusCategory === "at_station");
+
+        return matchesQuery && matchesFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">कोई ट्रेन इस खोज या फ़िल्टर से मेल नहीं खाती।</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(train => {
+        const info = getDerivedTrainInfo(train);
+        const delayBadge = info.currentDelay === 0
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">समय पर</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${info.currentDelay} मिनट लेट</span>`;
+
+        const crowdColor = info.crowdLevel === "अधिक"
+          ? "bg-rose-100 text-rose-800"
+          : info.crowdLevel === "मध्यम"
+            ? "bg-amber-100 text-amber-800"
+            : "bg-emerald-100 text-emerald-800";
+
+        const stopsHtml = train.stops.map((stop, idx) => {
+          const isPassed = idx < info.stopIndex;
+          const isCurrent = idx === info.stopIndex;
+          return `
+            <div class="flex flex-col items-center min-w-[82px] text-center relative">
+              <div class="w-4 h-4 rounded-full border-2 z-10 ${isCurrent ? 'bg-blue-600 border-blue-200 ring-4 ring-blue-100' : isPassed ? 'bg-emerald-500 border-emerald-500' : 'bg-white border-slate-300'}"></div>
+              <div class="text-[11px] font-bold mt-1.5 ${isCurrent ? 'text-blue-700' : 'text-slate-700'}">${stop.code}</div>
+              <div class="text-[10px] text-slate-500 truncate max-w-[78px]">${stop.name}</div>
+              <div class="text-[10px] font-medium text-slate-400">${stop.time}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${train.id}</span>
+                  <h3 class="text-base font-bold text-slate-900">${train.name}</h3>
+                  ${delayBadge}
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${crowdColor}">भीड़: ${info.crowdLevel}</span>
+                </div>
+                <p class="text-xs text-slate-500">${train.routeText} • निर्धारित समय: ${train.schedule}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl px-3 py-1.5 text-center">
+                  <div class="text-[10px] text-blue-600 font-semibold">अनुमानित प्लैटफ़ॉर्म</div>
+                  <div class="text-sm font-bold text-blue-900">PF ${info.consensusPlatform}</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-center">
+                  <div class="text-[10px] text-slate-500 font-semibold">AI भरोसा</div>
+                  <div class="text-sm font-bold text-slate-900">${info.confidence}%</div>
+                </div>
+                <button type="button" onclick="openUpdateModalForTrain('${train.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>स्थिति अपडेट करें</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Derived Live Summary -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-slate-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                <span><strong>ताज़ा पब्लिक स्थिति:</strong> ${info.currentStationName} (${info.currentStationCode}) — ${info.currentEvent} (${info.latest ? info.latest.time : '--'})</span>
+              </div>
+              <div class="text-slate-600">
+                <strong>अगला पड़ाव:</strong> ${info.nextStop.name} (${info.nextStop.time}) • ${info.updatesCount} पब्लिक रिपोर्ट
+              </div>
+            </div>
+
+            <!-- Route Timeline -->
+            <div class="overflow-x-auto pb-1">
+              <div class="flex items-start justify-between gap-2 min-w-[520px] pt-2 relative">
+                <div class="absolute top-4 left-8 right-8 h-0.5 bg-slate-200 z-0"></div>
+                ${stopsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderPlatformBoard() {
+      const stationCode = state.boardStation;
+      const overrides = state.platformOverrides[stationCode] || {};
+      const grid = document.getElementById("platformGrid");
+
+      const cards = [1, 2, 3, 4, 5, 6].map(pfNum => {
+        const pfStr = String(pfNum);
+        const assignedTrainId = overrides[pfStr];
+        const train = state.trains.find(t => t.id === assignedTrainId);
+        const info = train ? getDerivedTrainInfo(train) : null;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${train ? 'border-blue-200' : 'border-slate-200'} flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                <span class="w-7 h-7 rounded-lg ${train ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'} flex items-center justify-center text-xs">${pfNum}</span>
+                प्लैटफ़ॉर्म ${pfNum}
+              </span>
+              ${train
+                ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ट्रेन आवंटित</span>`
+                : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">खाली / प्रतीक्षित</span>`
+              }
+            </div>
+
+            ${train ? `
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-blue-700">${train.id}</span>
+                  <span class="text-[11px] text-slate-500">AI भरोसा: ${info.confidence}%</span>
+                </div>
+                <div class="text-sm font-bold text-slate-900">${train.name}</div>
+                <div class="text-xs text-slate-600">${info.currentStationName} — ${info.currentEvent}</div>
+              </div>
+            ` : `
+              <div class="bg-slate-50 rounded-xl p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200">
+                अभी कोई ट्रेन दर्ज नहीं है
+              </div>
+            `}
+
+            <div class="flex items-center gap-2 pt-1">
+              <select id="pfAssign-${pfNum}" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                <option value="">-- ट्रेन चुनें / हटाएं --</option>
+                ${state.trains.map(t => `<option value="${t.id}" ${assignedTrainId === t.id ? 'selected' : ''}>${t.id} ${t.name}</option>`).join("")}
+              </select>
+              <button type="button" onclick="applyPlatformOverride('${stationCode}', '${pfNum}')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                अपडेट
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = cards;
+    }
+
+    function renderCommunityFeed() {
+      const feedEl = document.getElementById("communityFeedList");
+      const filterId = state.feedTrainFilter;
+
+      const list = state.updates
+        .filter(u => filterId === "all" || u.trainId === filterId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      feedEl.innerHTML = list.map(u => {
+        const train = state.trains.find(t => t.id === u.trainId);
+        return `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-md">${u.trainId}</span>
+                <span class="text-sm font-bold text-slate-900">${train ? train.name : ''}</span>
+              </div>
+              <span class="text-xs text-slate-500">${u.time} • ${u.reporter}</span>
+            </div>
+            <div class="text-xs text-slate-700">
+              <strong>${u.stationName} (${u.stationCode}):</strong> ${u.event} • प्लैटफ़ॉर्म <strong>PF ${u.platform}</strong> • देरी: <strong>${u.delayMin} मिनट</strong> • भीड़: <strong>${u.crowd}</strong>
+            </div>
+            ${u.note ? `<p class="text-xs text-slate-600 italic">"${u.note}"</p>` : ''}
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="voteReport('${u.id}', 'up')" class="inline-flex items-center gap-1 text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                <span>👍 पुष्टि करें</span>
+                <span>(${u.upvotes})</span>
+              </button>
+              <button type="button" onclick="voteReport('${u.id}', 'flag')" class="inline-flex items-center gap-1 text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                <span>🚩 गलत रिपोर्ट</span>
+                <span>(${u.flags})</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Extracted Insights
+      const insightsBox = document.getElementById("extractedInsightsBox");
+      const mostReported = [...state.trains].sort((a, b) => getDerivedTrainInfo(b).updatesCount - getDerivedTrainInfo(a).updatesCount)[0];
+      const maxDelayTrain = [...state.trains].sort((a, b) => getDerivedTrainInfo(b).currentDelay - getDerivedTrainInfo(a).currentDelay)[0];
+      const maxDelayInfo = getDerivedTrainInfo(maxDelayTrain);
+
+      insightsBox.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-100">
+          <div class="font-semibold text-blue-900">सबसे सक्रिय ट्रेन (क्राउड डेटा)</div>
+          <div class="text-blue-700 mt-0.5">${mostReported.id} ${mostReported.name} (${getDerivedTrainInfo(mostReported).updatesCount} रिपोर्ट)</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+          <div class="font-semibold text-amber-900">सर्वाधिक देरी वाली ट्रेन</div>
+          <div class="text-amber-700 mt-0.5">${maxDelayTrain.id} ${maxDelayTrain.name} (${maxDelayInfo.currentDelay} मिनट लेट)</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+          <div class="font-semibold text-emerald-900">AI कंसेंसस निष्कर्ष</div>
+          <div class="text-emerald-700 mt-0.5">अधिकांश यात्री अपडेट्स (94%) आपस में मेल खा रहे हैं; प्लैटफ़ॉर्म परिवर्तन तुरंत सिंक किए गए।</div>
+        </div>
+      `;
+
+      renderCrowdChart();
+    }
+
+    function renderCrowdChart() {
+      const ctx = document.getElementById("crowdChart");
+      if (!ctx || typeof Chart === "undefined") return;
+
+      const labels = state.trains.map(t => t.id);
+      const delays = state.trains.map(t => getDerivedTrainInfo(t).currentDelay);
+      const confidences = state.trains.map(t => getDerivedTrainInfo(t).confidence);
+
+      if (crowdChartInstance) {
+        crowdChartInstance.destroy();
+      }
+
+      crowdChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "वर्तमान देरी (मिनट)",
+              data: delays,
+              backgroundColor: "rgba(245, 158, 11, 0.8)",
+              borderRadius: 6
+            },
+            {
+              label: "AI विश्वसनीयता (%)",
+              data: confidences,
+              backgroundColor: "rgba(37, 99, 235, 0.8)",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { font: { size: 11 } } }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function generateCustomSuggestion() {
+      const stationCode = document.getElementById("sugStation").value;
+      const platform = document.getElementById("sugPlatform").value;
+      const profile = document.getElementById("sugProfile").value;
+      const stationName = STATION_MAP[stationCode] || stationCode;
+
+      const issuesHere = state.facilityIssues.filter(f => f.stationCode === stationCode);
+      const pfIssue = issuesHere.find(f => f.platform.includes(platform));
+      const assignedTrainId = (state.platformOverrides[stationCode] || {})[platform];
+      const train = state.trains.find(t => t.id === assignedTrainId);
+      const trainInfo = train ? getDerivedTrainInfo(train) : null;
+
+      let profileAdvice = "";
+      if (profile === "elderly") {
+        profileAdvice = "लिफ्ट या रैंप का उपयोग करें; सीढ़ियों वाले फुट ओवर ब्रिज से बचें। ट्रेन रुकने से 10 मिनट पहले मध्य कोच के पास प्रतीक्षा करें।";
+      } else if (profile === "family") {
+        profileAdvice = "परिवार व बच्चों के साथ होने के कारण वेटिंग हॉल के पास वाले प्रवेश द्वार से आएं और पीने का पानी पहले से भर लें।";
+      } else if (profile === "hurry") {
+        profileAdvice = "मुख्य पार्सल/एग्जिट गेट की ओर वाले फुट ओवर ब्रिज से सीधे प्लैटफ़ॉर्म पर पहुँचें ताकि समय बचे।";
+      } else {
+        profileAdvice = "डिजिटल कोच इंडिकेटर देखकर पहले से अपने कोच की पोजीशन पर खड़े हों।";
+      }
+
+      const crowdAdvice = trainInfo && trainInfo.crowdLevel === "अधिक"
+        ? `चेतावनी: ${train.name} में वर्तमान भीड़ 'अधिक' दर्ज की गई है — पिछले या अंतिम कोच की ओर से चढ़ना आसान रहेगा।`
+        : "वर्तमान भीड़ सामान्य/नियंत्रित है।";
+
+      const facilityAlert = pfIssue
+        ? `<div class="p-2.5 rounded-lg bg-amber-100/80 border border-amber-300 text-amber-900 text-xs"><strong>सुविधा अलर्ट (${pfIssue.platform}):</strong> ${pfIssue.note} <em>(सुझाव: पास के दूसरे प्लैटफ़ॉर्म/मध्य बूथ की सुविधा का उपयोग करें)</em></div>`
+        : `<div class="p-2.5 rounded-lg bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs">प्लैटफ़ॉर्म ${platform} पर कोई गंभीर सुविधा अवरोध रिपोर्ट नहीं हुआ है।</div>`;
+
+      document.getElementById("customSuggestionOutput").innerHTML = `
+        <div class="font-bold text-indigo-950 flex items-center gap-2">
+          <i data-lucide="check-circle" class="w-4 h-4 text-indigo-600"></i>
+          <span>${stationName} — प्लैटफ़ॉर्म ${platform} के लिए कस्टमाइज AI सलाह</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-800">
+          <li><strong>यात्री प्रोफ़ाइल मार्गदर्शन:</strong> ${profileAdvice}</li>
+          <li><strong>भीड़ व ट्रेन स्थिति:</strong> ${train ? `${train.id} ${train.name} यहाँ आवंटित है। ` : ''}${crowdAdvice}</li>
+        </ul>
+        ${facilityAlert}
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFacilityIssues() {
+      const listEl = document.getElementById("facilityIssuesList");
+      const sorted = [...state.facilityIssues].sort((a, b) => b.votes - a.votes);
+
+      listEl.innerHTML = sorted.map(item => {
+        const sevClass = item.severity === "उच्च"
+          ? "bg-rose-100 text-rose-800"
+          : item.severity === "मध्यम"
+            ? "bg-amber-100 text-amber-800"
+            : "bg-slate-100 text-slate-700";
+        return `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">${item.stationName} • ${item.platform}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${sevClass}">${item.severity}</span>
+            </div>
+            <div class="text-xs font-semibold text-blue-700">${item.category}</div>
+            <p class="text-xs text-slate-700">${item.note}</p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-[11px] text-emerald-900">
+              <strong>AI करेक्शन सुझाव:</strong> ${item.aiAction}
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="upvoteFacility('${item.id}')" class="text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 px-2.5 py-1 rounded-lg">
+                👍 समस्या की पुष्टि (${item.votes})
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAiChat() {
+      const box = document.getElementById("aiChatHistory");
+      box.innerHTML = state.aiMessages.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${m.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-800 shadow-xs'}">
+            ${m.text}
+          </div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function computeAiReply(query) {
+      const q = query.toLowerCase();
+
+      // Check specific train match
+      const matchedTrain = state.trains.find(t =>
+        q.includes(t.id) ||
+        (t.id === "12002" && (q.includes("शताब्दी") || q.includes("shatabdi"))) ||
+        (t.id === "20172" && (q.includes("वंदे") || q.includes("vande"))) ||
+        (t.id === "12962" && (q.includes("अवंतिका") || q.includes("avantika"))) ||
+        (t.id === "12192" && (q.includes("श्रीधाम") || q.includes("shridham")))
+      );
+
+      if (matchedTrain) {
+        const info = getDerivedTrainInfo(matchedTrain);
+        return `<strong>${matchedTrain.id} ${matchedTrain.name}</strong> की ताज़ा पब्लिक स्थिति: यह अभी <strong>${info.currentStationName}</strong> पर है (${info.currentEvent})। अनुमानित प्लैटफ़ॉर्म <strong>PF ${info.consensusPlatform}</strong> है, देरी <strong>${info.currentDelay} मिनट</strong> और भीड़ <strong>${info.crowdLevel}</strong> है (AI भरोसा: ${info.confidence}%)। अगला पड़ाव: ${info.nextStop.name}।`;
+      }
+
+      if (q.includes("लेट") || q.includes("देरी") || q.includes("delay")) {
+        const delayed = state.trains
+          .map(t => ({ t, info: getDerivedTrainInfo(t) }))
+          .filter(x => x.info.currentDelay > 0);
+        if (delayed.length === 0) return "अभी सभी ट्रैक की जा रही ट्रेनें समय पर चल रही हैं।";
+        return "ताज़ा क्राउड रिपोर्ट के अनुसार देरी से चल रही ट्रेनें: " + delayed.map(x => `<strong>${x.t.id} ${x.t.name}</strong> (${x.info.currentDelay} मिनट लेट)`).join(", ") + "।";
+      }
+
+      if (q.includes("rkmp") || q.includes("कमलापति") || q.includes("भोपाल") || q.includes("व्यवस्था") || q.includes("पानी")) {
+        const issues = state.facilityIssues.slice(0, 3);
+        return "प्रमुख पब्लिक व्यवस्था अलर्ट: " + issues.map(i => `<strong>${i.stationName} (${i.platform})</strong>: ${i.note} — <em>AI सुझाव: ${i.aiAction}</em>`).join(" | ");
+      }
+
+      return `वर्तमान में ${state.trains.length} ट्रेनें और ${state.updates.length} क्राउड रिपोर्ट सक्रिय हैं। आप किसी विशेष ट्रेन नंबर (जैसे 12002, 20172, 12962, 12192) या स्टेशन (जैसे भोपाल, रानी कमलापति, इंदौर) का नाम लिखकर सटीक लाइव जानकारी पूछ सकते हैं।`;
+    }
+
+    function calcDuration(t1, t2) {
+      const [h1, m1] = t1.split(":").map(Number);
+      const [h2, m2] = t2.split(":").map(Number);
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 24 * 60;
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      return `${hrs} घंटे ${mins} मिनट`;
+    }
+
+    function renderRouteSearchResults() {
+      const fromCode = state.routeFrom;
+      const toCode = state.routeTo;
+      const container = document.getElementById("routeResultsList");
+
+      if (fromCode === toCode) {
+        container.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">कृपया प्रारंभिक और गंतव्य स्टेशन अलग-अलग चुनें।</div>`;
+        return;
+      }
+
+      const matches = [];
+      state.trains.forEach(train => {
+        const fromIdx = train.stops.findIndex(st => st.code === fromCode);
+        const toIdx = train.stops.findIndex(st => st.code === toCode);
+        if (fromIdx !== -1 && toIdx !== -1 && fromIdx < toIdx) {
+          matches.push({
+            train,
+            fromStop: train.stops[fromIdx],
+            toStop: train.stops[toIdx],
+            segmentStops: train.stops.slice(fromIdx, toIdx + 1)
+          });
+        }
+      });
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-600">${STATION_MAP[fromCode] || fromCode} से ${STATION_MAP[toCode] || toCode} के बीच अभी कोई सीधी ट्रेन उपलब्ध डेटा में नहीं मिली। (जैसे: इंदौर → मंदसौर या नई दिल्ली → भोपाल चुनकर देखें)</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(({ train, fromStop, toStop, segmentStops }) => {
+        const info = getDerivedTrainInfo(train);
+        const fares = train.fares || { "SL": 210, "3A": 555, "2A": 790 };
+        const daysText = train.runningDays || "रोज़ाना (प्रतिदिन)";
+        const duration = calcDuration(fromStop.time, toStop.time);
+        const fareChips = Object.entries(fares).map(([cls, price]) =>
+          `<button type="button" onclick="openBookingModal('${train.id}', '${cls}')" class="border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 rounded-xl px-3 py-1.5 text-xs font-semibold transition">
+            ${cls}: ₹${price} • उपलब्ध
+          </button>`
+        ).join("");
+
+        const stopsLine = segmentStops.map(st => `${st.name} (${st.time})`).join(" → ");
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${train.id}</span>
+                  <h3 class="text-base font-bold text-slate-900">${train.name}</h3>
+                  <span class="text-xs font-medium bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${daysText}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">लाइव स्थिति: ${info.currentStationName} (${info.currentEvent}) • अनुमानित PF ${info.consensusPlatform}</p>
+              </div>
+              <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2">
+                <div class="text-center">
+                  <div class="text-base font-bold text-slate-900">${fromStop.time}</div>
+                  <div class="text-[11px] text-slate-500">${fromStop.code}</div>
+                </div>
+                <div class="text-center px-2">
+                  <div class="text-[11px] font-semibold text-blue-600">${duration}</div>
+                  <div class="text-[10px] text-slate-400">───────►</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-base font-bold text-slate-900">${toStop.time}</div>
+                  <div class="text-[11px] text-slate-500">${toStop.code}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+              <strong>मार्ग व समय:</strong> ${stopsLine}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-2">
+                ${fareChips}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="quickSetAlarmFromRoute('${train.id}', '${toStop.code}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                  <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                  <span>अलार्म लगाएं</span>
+                </button>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(toStop.name + ' Railway Station')}" target="_blank" rel="noopener noreferrer" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold px-3 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  <span>Google Maps</span>
+                </a>
+                <button type="button" onclick="openBookingModal('${train.id}', '${Object.keys(fares)[0]}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                  <i data-lucide="ticket" class="w-4 h-4"></i>
+                  <span>टिकट बुक करें</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMyBookings() {
+      const box = document.getElementById("myBookingsList");
+      if (!state.bookings.length) {
+        box.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-slate-50 rounded-xl p-4 border border-dashed border-slate-200">अभी कोई टिकट बुक नहीं की गई है। ऊपर किसी भी ट्रेन पर "टिकट बुक करें" चुनें।</div>`;
+        return;
+      }
+      box.innerHTML = state.bookings.map(b => `
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-900">PNR: ${b.pnr}</span>
+            <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px] font-semibold">कन्फर्म (CNF)</span>
+          </div>
+          <div class="font-bold text-slate-900">${b.trainId} ${b.trainName}</div>
+          <div class="text-slate-700">${b.fromName} (${b.depTime}) → ${b.toName} (${b.arrTime}) • तिथि: ${b.date}</div>
+          <div class="text-slate-600">यात्री: <strong>${b.passenger}</strong> (${b.age} वर्ष, ${b.gender}) • श्रेणी: <strong>${b.cls}</strong> • किराया: <strong>₹${b.fare}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    window.openBookingModal = function(trainId, preferredClass) {
+      const train = state.trains.find(t => t.id === trainId);
+      if (!train) return;
+      const fromStop = train.stops.find(st => st.code === state.routeFrom) || train.stops[0];
+      const toStop = train.stops.find(st => st.code === state.routeTo) || train.stops[train.stops.length - 1];
+      const fares = train.fares || { "SL": 210, "3A": 555, "2A": 790 };
+
+      document.getElementById("bookTrainId").value = train.id;
+      document.getElementById("bookingSummaryBanner").innerHTML = `
+        <div class="font-bold">${train.id} — ${train.name}</div>
+        <div>${fromStop.name} (${fromStop.time}) → ${toStop.name} (${toStop.time}) • यात्रा तिथि: ${state.routeDate}</div>
+      `;
+      const clsSelect = document.getElementById("bookClass");
+      clsSelect.innerHTML = Object.entries(fares).map(([cls, price]) =>
+        `<option value="${cls}|${price}" ${cls === preferredClass ? 'selected' : ''}>${cls} — ₹${price}</option>`
+      ).join("");
+
+      const m = document.getElementById("bookingModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    // --- Alarm Sound (Web Audio API) & Google Maps Helpers ---
+    let alarmAudioInterval = null;
+    let alarmAudioCtx = null;
+
+    function playChimeOnce() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!alarmAudioCtx) alarmAudioCtx = new AudioCtx();
+        if (alarmAudioCtx.state === "suspended") alarmAudioCtx.resume();
+        const now = alarmAudioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = alarmAudioCtx.createOscillator();
+          const gain = alarmAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(alarmAudioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function triggerWakeupAlarm(alarm) {
+      const train = state.trains.find(t => t.id === alarm.trainId);
+      const stObj = STATIONS.find(st => st.code === alarm.stationCode);
+      const modal = document.getElementById("alarmRingModal");
+      document.getElementById("alarmRingDetails").innerHTML = `
+        ट्रेन <strong>${alarm.trainId} ${train ? train.name : ''}</strong> आपके गंतव्य <strong>${alarm.stationName} (${alarm.stationCode})</strong> के पास पहुँचने वाली है। कृपया उतरने की तैयारी कर लें!
+      `;
+      document.getElementById("alarmRingMapWrap").innerHTML = stObj
+        ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${stObj.lat},${stObj.lng}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-lg">Google Maps में स्टेशन लोकेशन देखें</a>`
+        : "";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      playChimeOnce();
+      clearInterval(alarmAudioInterval);
+      alarmAudioInterval = setInterval(playChimeOnce, 1800);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stopWakeupAlarm() {
+      clearInterval(alarmAudioInterval);
+      alarmAudioInterval = null;
+      const modal = document.getElementById("alarmRingModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function renderAlarmsList() {
+      const list = document.getElementById("alarmsList");
+      if (!state.alarms.length) {
+        list.innerHTML = `<div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 border border-dashed border-slate-200">अभी कोई अलार्म सेट नहीं है।</div>`;
+        return;
+      }
+      list.innerHTML = state.alarms.map(a => {
+        const train = state.trains.find(t => t.id === a.trainId);
+        return `
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${a.trainId} ${train ? train.name : ''} → ${a.stationName} (${a.stationCode})</div>
+              <div class="text-slate-600">${a.ruleLabel}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="simulateAlarm('${a.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-2.5 py-1 rounded-lg">बजाकर देखें</button>
+              <button type="button" onclick="toggleAlarm('${a.id}')" class="px-2.5 py-1 rounded-lg font-semibold ${a.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${a.active ? 'चालू' : 'बंद'}</button>
+              <button type="button" onclick="deleteAlarm('${a.id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">हटाएं</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStationMapsList() {
+      const box = document.getElementById("stationMapsList");
+      const sorted = [...STATIONS].map(st => {
+        const dist = state.userCoords ? haversineKm(state.userCoords.lat, state.userCoords.lng, st.lat, st.lng) : null;
+        return { ...st, dist };
+      }).sort((a, b) => (a.dist ?? 99999) - (b.dist ?? 99999));
+
+      box.innerHTML = sorted.map(st => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-900">${st.name} (${st.code})</div>
+            <div class="text-[11px] text-slate-500">${st.dist !== null ? `आपसे लगभग ${st.dist.toFixed(1)} किमी दूर` : `${st.lat.toFixed(3)}, ${st.lng.toFixed(3)}`}</div>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg shrink-0">
+            Maps खोलें ↗
+          </a>
+        </div>
+      `).join("");
+    }
+
+    window.quickSetAlarmFromRoute = function(trainId, stationCode) {
+      const stName = STATION_MAP[stationCode] || stationCode;
+      state.alarms.unshift({
+        id: "a" + Date.now(),
+        trainId,
+        stationCode,
+        stationName: stName,
+        rule: "30",
+        ruleLabel: "स्टेशन आने से 30 मिनट पहले",
+        active: true
+      });
+      saveState();
+      renderAlarmsList();
+      showToast(`${stName} पहुँचने से 30 मिनट पहले का अलार्म सेट हो गया!`);
+    };
+
+    window.simulateAlarm = function(id) {
+      const alarm = state.alarms.find(a => a.id === id);
+      if (alarm) triggerWakeupAlarm(alarm);
+    };
+
+    window.toggleAlarm = function(id) {
+      const alarm = state.alarms.find(a => a.id === id);
+      if (!alarm) return;
+      alarm.active = !alarm.active;
+      saveState();
+      renderAlarmsList();
+    };
+
+    window.deleteAlarm = function(id) {
+      state.alarms = state.alarms.filter(a => a.id !== id);
+      saveState();
+      renderAlarmsList();
+    };
+
+    // --- Actions ---
+    window.openUpdateModalForTrain = function(trainId) {
+      document.getElementById("updTrain").value = trainId;
+      const modal = document.getElementById("updateModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.applyPlatformOverride = function(stationCode, pfNum) {
+      const sel = document.getElementById(`pfAssign-${pfNum}`);
+      const trainId = sel.value;
+      if (!state.platformOverrides[stationCode]) state.platformOverrides[stationCode] = {};
+      if (trainId) {
+        state.platformOverrides[stationCode][pfNum] = trainId;
+        state.updates.unshift({
+          id: "u" + Date.now(),
+          trainId,
+          stationCode,
+          stationName: STATION_MAP[stationCode] || stationCode,
+          event: "प्लैटफ़ॉर्म अपडेट किया गया",
+          platform: pfNum,
+          delayMin: getDerivedTrainInfo(state.trains.find(t => t.id === trainId)).currentDelay,
+          crowd: "मध्यम",
+          time: new Date().toTimeString().slice(0, 5),
+          reporter: "पब्लिक प्लैटफ़ॉर्म अपडेट",
+          note: `${STATION_MAP[stationCode]} के प्लैटफ़ॉर्म ${pfNum} पर आगमन दर्ज।`,
+          upvotes: 1,
+          flags: 0,
+          createdAt: Date.now()
+        });
+        showToast(`प्लैटफ़ॉर्म ${pfNum} पर ट्रेन ${trainId} अपडेट कर दी गई!`);
+      } else {
+        delete state.platformOverrides[stationCode][pfNum];
+        showToast(`प्लैटफ़ॉर्म ${pfNum} खाली किया गया।`);
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.voteReport = function(id, type) {
+      const rep = state.updates.find(u => u.id === id);
+      if (!rep) return;
+      if (type === "up") rep.upvotes += 1;
+      if (type === "flag") rep.flags += 1;
+      saveState();
+      renderAll();
+      showToast(type === "up" ? "रिपोर्ट की पुष्टि दर्ज की गई!" : "रिपोर्ट को समीक्षा के लिए फ़्लैग किया गया।");
+    };
+
+    window.upvoteFacility = function(id) {
+      const item = state.facilityIssues.find(f => f.id === id);
+      if (!item) return;
+      item.votes += 1;
+      saveState();
+      renderFacilityIssues();
+      showToast("सुविधा समस्या पर आपका वोट जुड़ गया!");
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMessage").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    function populateSelects() {
+      const stationOpts = STATIONS.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join("");
+      document.getElementById("stationBoardSelect").innerHTML = stationOpts;
+      document.getElementById("stationBoardSelect").value = state.boardStation;
+
+      document.getElementById("sugStation").innerHTML = stationOpts;
+      document.getElementById("facStation").innerHTML = stationOpts;
+      document.getElementById("updStation").innerHTML = stationOpts;
+      document.getElementById("routeFrom").innerHTML = stationOpts;
+      document.getElementById("routeTo").innerHTML = stationOpts;
+      document.getElementById("routeFrom").value = state.routeFrom;
+      document.getElementById("routeTo").value = state.routeTo;
+      document.getElementById("routeDate").value = state.routeDate;
+
+      const trainOpts = state.trains.map(t => `<option value="${t.id}">${t.id} — ${t.name}</option>`).join("");
+      document.getElementById("updTrain").innerHTML = trainOpts;
+      document.getElementById("alarmTrain").innerHTML = trainOpts;
+      document.getElementById("alarmStation").innerHTML = stationOpts;
+      document.getElementById("alarmStation").value = "MDS";
+      document.getElementById("feedTrainFilter").innerHTML = `<option value="all">सभी ट्रेनें</option>` + trainOpts;
+
+      const now = new Date();
+      document.getElementById("updTime").value = now.toTimeString().slice(0, 5);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTrainsList();
+      renderRouteSearchResults();
+      renderMyBookings();
+      renderAlarmsList();
+      renderStationMapsList();
+      renderPlatformBoard();
+      renderCommunityFeed();
+      renderFacilityIssues();
+      generateCustomSuggestion();
+      renderAiChat();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+        if (target === "community") renderCrowdChart();
+      });
+    });
+
+    document.getElementById("trainSearchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderTrainsList();
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.statusFilter = chip.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach(c => {
+          c.classList.remove("bg-blue-600", "text-white");
+          c.classList.add("bg-slate-100", "text-slate-700");
+        });
+        chip.classList.remove("bg-slate-100", "text-slate-700");
+        chip.classList.add("bg-blue-600", "text-white");
+        renderTrainsList();
+      });
+    });
+
+    document.getElementById("stationBoardSelect").addEventListener("change", e => {
+      state.boardStation = e.target.value;
+      renderPlatformBoard();
+    });
+
+    document.getElementById("feedTrainFilter").addEventListener("change", e => {
+      state.feedTrainFilter = e.target.value;
+      renderCommunityFeed();
+    });
+
+    document.getElementById("btnGetCustomSuggestion").addEventListener("click", generateCustomSuggestion);
+
+    document.getElementById("facilityForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const stationCode = document.getElementById("facStation").value;
+      const platform = document.getElementById("facPlatform").value;
+      const category = document.getElementById("facCategory").value;
+      const severity = document.getElementById("facSeverity").value;
+      const note = document.getElementById("facNote").value.trim();
+      if (!note) return;
+
+      state.facilityIssues.unshift({
+        id: "f" + Date.now(),
+        stationCode,
+        stationName: STATION_MAP[stationCode] || stationCode,
+        platform,
+        category,
+        severity,
+        note,
+        votes: 1,
+        aiAction: `${platform} पर ${category} के लिए त्वरित निरीक्षण व वैकल्पिक यात्री मार्गदर्शन बोर्ड लगाएँ।`
+      });
+      document.getElementById("facNote").value = "";
+      saveState();
+      renderAll();
+      showToast("पब्लिक व्यवस्था करेक्शन रिपोर्ट दर्ज हो गई!");
+    });
+
+    document.getElementById("btnOpenUpdateModal").addEventListener("click", () => {
+      document.getElementById("updateModal").classList.remove("hidden");
+      document.getElementById("updateModal").classList.add("flex");
+    });
+
+    function closeUpdateModal() {
+      const m = document.getElementById("updateModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    document.getElementById("btnCloseUpdateModal").addEventListener("click", closeUpdateModal);
+    document.getElementById("btnCancelUpdateModal").addEventListener("click", closeUpdateModal);
+
+    document.getElementById("trainUpdateForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const trainId = document.getElementById("updTrain").value;
+      const stationCode = document.getElementById("updStation").value;
+      const event = document.getElementById("updEvent").value;
+      const platform = document.getElementById("updPlatform").value;
+      const delayMin = Number(document.getElementById("updDelay").value || 0);
+      const crowd = document.getElementById("updCrowd").value;
+      const reporter = document.getElementById("updReporter").value.trim() || "यात्री मित्र";
+      const time = document.getElementById("updTime").value || new Date().toTimeString().slice(0, 5);
+      const note = document.getElementById("updNote").value.trim();
+
+      state.updates.unshift({
+        id: "u" + Date.now(),
+        trainId,
+        stationCode,
+        stationName: STATION_MAP[stationCode] || stationCode,
+        event,
+        platform,
+        delayMin,
+        crowd,
+        time,
+        reporter,
+        note,
+        upvotes: 1,
+        flags: 0,
+        createdAt: Date.now()
+      });
+
+      if (!state.platformOverrides[stationCode]) state.platformOverrides[stationCode] = {};
+      state.platformOverrides[stationCode][platform] = trainId;
+
+      document.getElementById("updNote").value = "";
+      closeUpdateModal();
+      saveState();
+      renderAll();
+      showToast(`ट्रेन ${trainId} की लाइव स्थिति सफलतापूर्वक अपडेट हो गई!`);
+    });
+
+    document.getElementById("aiChatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("aiChatInput");
+      const q = input.value.trim();
+      if (!q) return;
+      state.aiMessages.push({ role: "user", text: q });
+      state.aiMessages.push({ role: "ai", text: computeAiReply(q) });
+      input.value = "";
+      renderAiChat();
+    });
+
+    document.querySelectorAll(".ai-quick-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const q = btn.dataset.query;
+        state.aiMessages.push({ role: "user", text: q });
+        state.aiMessages.push({ role: "ai", text: computeAiReply(q) });
+        renderAiChat();
+      });
+    });
+
+    document.getElementById("routeSearchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.routeFrom = document.getElementById("routeFrom").value;
+      state.routeTo = document.getElementById("routeTo").value;
+      state.routeDate = document.getElementById("routeDate").value || state.routeDate;
+      renderRouteSearchResults();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById("btnSwapRoute").addEventListener("click", () => {
+      const f = document.getElementById("routeFrom").value;
+      const t = document.getElementById("routeTo").value;
+      document.getElementById("routeFrom").value = t;
+      document.getElementById("routeTo").value = f;
+      state.routeFrom = t;
+      state.routeTo = f;
+      renderRouteSearchResults();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function closeBookingModal() {
+      const m = document.getElementById("bookingModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    document.getElementById("btnCloseBookingModal").addEventListener("click", closeBookingModal);
+    document.getElementById("btnCancelBookingModal").addEventListener("click", closeBookingModal);
+
+    document.getElementById("ticketBookingForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const trainId = document.getElementById("bookTrainId").value;
+      const train = state.trains.find(t => t.id === trainId);
+      if (!train) return;
+      const [cls, fare] = document.getElementById("bookClass").value.split("|");
+      const passenger = document.getElementById("bookPassengerName").value.trim();
+      const age = document.getElementById("bookPassengerAge").value;
+      const gender = document.getElementById("bookGender").value;
+      const fromStop = train.stops.find(st => st.code === state.routeFrom) || train.stops[0];
+      const toStop = train.stops.find(st => st.code === state.routeTo) || train.stops[train.stops.length - 1];
+      const pnr = "45" + Math.floor(10000000 + Math.random() * 89999999);
+
+      state.bookings.unshift({
+        pnr,
+        trainId: train.id,
+        trainName: train.name,
+        fromName: fromStop.name,
+        toName: toStop.name,
+        depTime: fromStop.time,
+        arrTime: toStop.time,
+        date: state.routeDate,
+        cls,
+        fare,
+        passenger,
+        age,
+        gender
+      });
+      document.getElementById("bookPassengerName").value = "";
+      closeBookingModal();
+      saveState();
+      renderMyBookings();
+      showToast(`टिकट कन्फर्म! PNR: ${pnr}`);
+    });
+
+    document.getElementById("alarmRule").addEventListener("change", e => {
+      const wrap = document.getElementById("alarmCustomTimeWrap");
+      if (e.target.value === "custom") wrap.classList.remove("hidden");
+      else wrap.classList.add("hidden");
+    });
+
+    document.getElementById("alarmForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const trainId = document.getElementById("alarmTrain").value;
+      const stationCode = document.getElementById("alarmStation").value;
+      const ruleSel = document.getElementById("alarmRule");
+      const rule = ruleSel.value;
+      let ruleLabel = ruleSel.options[ruleSel.selectedIndex].text;
+      if (rule === "custom") {
+        const t = document.getElementById("alarmCustomTime").value || "06:00";
+        ruleLabel = `कस्टम समय: ${t} बजे`;
+      }
+      state.alarms.unshift({
+        id: "a" + Date.now(),
+        trainId,
+        stationCode,
+        stationName: STATION_MAP[stationCode] || stationCode,
+        rule,
+        ruleLabel,
+        active: true
+      });
+      saveState();
+      renderAlarmsList();
+      showToast(`${STATION_MAP[stationCode] || stationCode} के लिए अलार्म सेट हो गया!`);
+    });
+
+    document.getElementById("btnTestAlarmSound").addEventListener("click", () => {
+      const sample = state.alarms[0] || {
+        trainId: "19329",
+        stationCode: "MDS",
+        stationName: "मंदसौर"
+      };
+      triggerWakeupAlarm(sample);
+    });
+
+    document.getElementById("btnStopAlarm").addEventListener("click", stopWakeupAlarm);
+
+    document.getElementById("btnDetectLocation").addEventListener("click", () => {
+      const statusEl = document.getElementById("userLocationStatus");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "आपके ब्राउज़र में GPS लोकेशन उपलब्ध नहीं है। आप नीचे दिए किसी भी स्टेशन के सामने 'Maps खोलें' पर क्लिक कर सकते हैं।";
+        return;
+      }
+      statusEl.textContent = "वर्तमान लोकेशन प्राप्त की जा रही है...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const nearest = [...STATIONS].map(st => ({
+            ...st,
+            dist: haversineKm(state.userCoords.lat, state.userCoords.lng, st.lat, st.lng)
+          })).sort((a, b) => a.dist - b.dist)[0];
+
+          statusEl.innerHTML = `आपकी लोकेशन मिल गई! सबसे नज़दीकी स्टेशन: <strong>${nearest.name} (${nearest.dist.toFixed(1)} किमी दूर)</strong> — <a href="https://www.google.com/maps/dir/?api=1&origin=${state.userCoords.lat},${state.userCoords.lng}&destination=${nearest.lat},${nearest.lng}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">Google Maps पर रास्ता खोलें</a>`;
+          renderStationMapsList();
+        },
+        () => {
+          statusEl.innerHTML = "लोकेशन अनुमति अवरुद्ध है या उपलब्ध नहीं है। आप नीचे किसी भी स्टेशन के सामने <strong>'Maps खोलें ↗'</strong> दबाकर सीधे Google Maps पर रास्ता देख सकते हैं।";
+        },
+        { timeout: 6000 }
+      );
+    });
+
+    // Init
+    populateSelects();
+    renderAll();
+  </script>
+</body>
+</html>
+```
